@@ -131,3 +131,8 @@ paso	id	cambio	tipo	pred_meseta	etapa	d_meseta	pareado_meseta	se_meseta	ganadas	
 130	V118	puntaje_baja1=0.75	agrega	0	screening	-669258	-394674	477015	2/5	0	0	0.0001	se descarta	R6	1999	2026-11-03 16:34
 131	V119	peso_mes=0.85	agrega	0	screening	15453	-824529	938143	1/5	1	733333	-2e-05	se descarta	R6	2003	2026-11-03 17:08
 132	V120	params={'num_leaves': 254, 'learning_rate': 0.0158, 'num_rounds': 667, 'min_data_in_leaf': 72, 'feature_fraction': 0.517, 'lambda_l2': 0.0033, 'submuestreo': 0.2, 'bagging_fraction': 0.9, 'bagging_freq': 1}	agrega	-0.3	screening	-1215989	-1433831	1241009	1/5	0	-366667	-0.00018	se descarta	R6	1983	2026-11-03 17:41
+133	S0	supervivencia=2	agrega	-2	screening	-4247230	-4104074	1179306	0/5	1	-4766667	-0.00135	se descarta	R6	1080	2026-11-14 12:49
+134	S1	supervivencia=2; superv_intermedio=True	agrega	+1	screening	-6294231	-4911724	718673	0/5	1	-5133333	-0.00104	se descarta	R6	1091	2026-11-14 13:08
+135	N1	red_columnas='sor,meses'	agrega	+1	screening	-1429863	-1750042	731503	1/5	1	-2200000	-0.00011	se descarta	R6	3403	2026-11-14 14:05
+136	N2	red_columnas='emb'	agrega	0	screening	-1229339	-803297	1723071	3/5	2	-2933333	-0.00012	se descarta	R6	3647	2026-11-14 15:06
+137	N3	red_columnas='pron'	agrega	0	screening	-9155466	-7182630	1633235	0/5	0	-8800000	-2e-05	se descarta	R6	3482	2026-11-14 16:04
