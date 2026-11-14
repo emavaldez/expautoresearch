@@ -196,20 +196,36 @@ def make_features(df: pd.DataFrame) -> pd.DataFrame:
 # Una GRU preentrenada sin etiquetas (predice el mes siguiente de cada cliente, con ventanas que terminan a lo sumo en
 # 201906) deja por cliente y mes: su estado (emb_*), la sorpresa de ver el mes m desde m - 1 (sor_*), cuántos meses de la
 # ventana tiene (red_meses) y su pronóstico de m + 1 para 20 variables (pron_*). No llevan lags.
+# La familia "sup" (lineas/red_sup.py) es esa red ajustada con la clase: su probabilidad depende del mes que se puntúa
+# (fuera de muestra por cliente en los meses de entrenamiento), así que se toma la de ese mes (el último de df).
 FAMILIAS_RED = {"emb": "emb_", "sor": "sor_", "meses": "red_meses", "pron": "pron_"}
 _RED = {}
 
 
-def columnas_red(df: pd.DataFrame) -> pd.DataFrame:
+def _tabla_red(nombre: str) -> pd.DataFrame:
     import config
-    ruta = config.CACHE / "lineas" / f"red_pre_v{CAMBIOS['red_ventana']}.parquet"
+    ruta = config.CACHE / "lineas" / f"{nombre}_v{CAMBIOS['red_ventana']}.parquet"
     if ruta not in _RED:
-        _RED[ruta] = pd.read_parquet(ruta).set_index(["numero_de_cliente", "foto_mes"])
-    t = _RED[ruta]
-    pref = tuple(FAMILIAS_RED[f.strip()] for f in CAMBIOS["red_columnas"].split(",") if f.strip())
-    cols = [c for c in t.columns if c.startswith(pref)]
-    clave = pd.MultiIndex.from_arrays([df.numero_de_cliente.to_numpy(), df.foto_mes.to_numpy()])
-    return pd.DataFrame(t.reindex(clave)[cols].to_numpy(np.float32), index=df.index, columns=cols)
+        t = pd.read_parquet(ruta)
+        _RED[ruta] = t.set_index(["numero_de_cliente", "foto_mes"] + (["mes_puntua"] if "mes_puntua" in t else []))
+    return _RED[ruta]
+
+
+def columnas_red(df: pd.DataFrame) -> pd.DataFrame:
+    familias = [f.strip() for f in CAMBIOS["red_columnas"].split(",") if f.strip()]
+    ids, meses = df.numero_de_cliente.to_numpy(), df.foto_mes.to_numpy()
+    partes = []
+    pref = tuple(FAMILIAS_RED[f] for f in familias if f != "sup")
+    if pref:
+        t = _tabla_red("red_pre")
+        cols = [c for c in t.columns if c.startswith(pref)]
+        partes.append(pd.DataFrame(t.reindex(pd.MultiIndex.from_arrays([ids, meses]))[cols].to_numpy(np.float32),
+                                   index=df.index, columns=cols))
+    if "sup" in familias:
+        t = _tabla_red("red_sup")
+        clave = pd.MultiIndex.from_arrays([ids, meses, np.full(len(df), int(meses.max()))])
+        partes.append(pd.DataFrame({"red_sup": t.reindex(clave)["red_sup"].to_numpy(np.float32)}, index=df.index))
+    return pd.concat(partes, axis=1)
 
 
 # ---------------------------------------------------------------- v4: variables propuestas por el agente en v3 (H28)
@@ -379,7 +395,7 @@ CAMBIOS = {
     "supervivencia": 0,             # K: el general como riesgo mes a mes (supervivencia en tiempo discreto) hasta K meses; 0 = multiclase
     "superv_intermedio": False,     # con supervivencia: las filas de m - 1 entran sólo para el riesgo del mes siguiente (k = 1)
     "superv_modelos": "uno",        # con supervivencia: "uno" (un modelo con la columna horizonte) o "separados" (uno por k)
-    "red_columnas": "",             # columnas de la red preentrenada sin etiquetas: familias de "emb,sor,meses,pron" (ver columnas_red)
+    "red_columnas": "",             # columnas de la red: familias de "emb,sor,meses,pron" (preentrenada) y "sup" (ajustada con la clase)
     "red_ventana": 6,               # meses que lee esa red (6, o 3: sin el desfase de los primeros meses de 2019)
 }
 

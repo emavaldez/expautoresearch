@@ -10,6 +10,8 @@ modelo de contexto no puede leer cientos de miles de filas, así que la comparac
     r6           referencia: el ensamble de R6 en ese mes (de las corridas del loop), si está guardado
 
 Las 200 columnas son las que más usa lgb_todo (ganancia). Pliegues: 201907 y 201908 (decisión de v4); 201910 no.
+TabICL corre en un proceso aparte, sin LightGBM: juntos en un proceso se cuelgan o se caen (OpenMP), como la GRU de
+H29. Los datos van y vienen por archivos .npy en la caché.
 
     ~/.venvs/dmeyf/bin/python lineas/d0_tabicl.py            # los dos pliegues, el mes entero
     ~/.venvs/dmeyf/bin/python lineas/d0_tabicl.py --prueba   # 2.000 filas del mes, para medir el tiempo
@@ -18,21 +20,16 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 import time
 from pathlib import Path
 
-import lightgbm as lgb
 import numpy as np
 
 RAIZ = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(RAIZ))
-sys.path.insert(0, str(RAIZ / "v4"))
-import arnes  # noqa: E402
-import prepare  # noqa: E402
-
 MESES = [201907, 201908]
-N_CONTEXTO = 20_000
+N_CONTEXTO = 10_000  # con 20.000 la atención pasa el máximo de la GPU de la Mac (INT_MAX)
 N_COLS = 200
 SEMILLA = 800011
 PARAMS = dict(objective="binary", learning_rate=0.05, num_leaves=63, min_data_in_leaf=100, feature_fraction=0.5,
@@ -41,17 +38,39 @@ RONDAS = 400
 SALIDA = RAIZ / "lineas" / "resultados" / "d0_tabicl.json"
 
 
-def metricas(p, y):
-    return {"auc": prepare.auc(p, y), "meseta": prepare.ganancia_suavizada(p, y)[0]}
+def trabajador(carpeta: Path) -> None:
+    """El proceso de TabICL: lee ctx_X, ctx_y y test_X, escribe prob.npy. No importa LightGBM."""
+    import torch
+    from tabicl import TabICLClassifier
+    disp = "mps" if torch.backends.mps.is_available() else "cpu"
+    X, y, T = (np.load(carpeta / f"{n}.npy") for n in ("ctx_X", "ctx_y", "test_X"))
+    t0 = time.time()
+    clf = TabICLClassifier(device=disp, random_state=SEMILLA, batch_size=1)
+    clf.fit(X, y)
+    p = []
+    for i in range(0, len(T), 1024):
+        p.append(clf.predict_proba(T[i:i + 1024])[:, 1])
+        print(f"tabicl {i + len(p[-1]):,}/{len(T):,} filas ({time.time() - t0:.0f} s)", flush=True)
+    np.save(carpeta / "prob.npy", np.concatenate(p))
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--prueba", action="store_true")
+    ap.add_argument("--trabajador")
     a = ap.parse_args()
-    from tabicl import TabICLClassifier
-    import torch
-    disp = "mps" if torch.backends.mps.is_available() else "cpu"
+    if a.trabajador:
+        trabajador(Path(a.trabajador))
+        return 0
+    import lightgbm as lgb
+    sys.path.insert(0, str(RAIZ))
+    sys.path.insert(0, str(RAIZ / "v4"))
+    import arnes
+    import prepare
+
+    def metricas(p, y):
+        return {"auc": prepare.auc(p, y), "meseta": prepare.ganancia_suavizada(p, y)[0]}
+
     df = prepare.cargar()
     mod = arnes.cargar_modulo(RAIZ / "v4" / "train.py", "r6")
     res = {}
@@ -74,12 +93,15 @@ def main() -> int:
             filas = np.sort(rng.choice(filas, 2000, replace=False))
         S = score.iloc[filas][top]
         r = {"lgb_todo": metricas(m200.predict(S), y[filas]), "lgb_ctx": metricas(mctx.predict(S), y[filas])}
+        print(mes, "lightgbm listo", json.dumps(r), f"({time.time() - t0:.0f} s)", flush=True)
+        carpeta = arnes.C.CACHE / "lineas" / f"d0_{mes}{'_prueba' if a.prueba else ''}"
+        carpeta.mkdir(parents=True, exist_ok=True)
+        np.save(carpeta / "ctx_X.npy", train.iloc[ctx][top].to_numpy(np.float32))
+        np.save(carpeta / "ctx_y.npy", ytr[ctx])
+        np.save(carpeta / "test_X.npy", S.to_numpy(np.float32))
         t1 = time.time()
-        clf = TabICLClassifier(device=disp, random_state=SEMILLA)
-        X = train.iloc[ctx][top].to_numpy(np.float32)
-        clf.fit(X, ytr[ctx])
-        p = np.concatenate([clf.predict_proba(S.iloc[i:i + 4096].to_numpy(np.float32))[:, 1] for i in range(0, len(S), 4096)])
-        r["tabicl_ctx"] = metricas(p, y[filas])
+        subprocess.run([sys.executable, __file__, "--trabajador", str(carpeta)], check=True)
+        r["tabicl_ctx"] = metricas(np.load(carpeta / "prob.npy"), y[filas])
         r["tabicl_segundos"] = round(time.time() - t1)
         guardado = arnes.PROBS / "R6" / "screening_p5h3" / f"{mes}.npz"
         if guardado.exists() and not a.prueba:
