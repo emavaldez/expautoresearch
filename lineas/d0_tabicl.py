@@ -42,10 +42,11 @@ def trabajador(carpeta: Path) -> None:
     """El proceso de TabICL: lee ctx_X, ctx_y y test_X, escribe prob.npy. No importa LightGBM."""
     import torch
     from tabicl import TabICLClassifier
+    torch.set_num_threads(2)  # la GPU hace el trabajo; así no le saca núcleos al loop de v4
     disp = "mps" if torch.backends.mps.is_available() else "cpu"
     X, y, T = (np.load(carpeta / f"{n}.npy") for n in ("ctx_X", "ctx_y", "test_X"))
     t0 = time.time()
-    clf = TabICLClassifier(device=disp, random_state=SEMILLA, batch_size=1)
+    clf = TabICLClassifier(device=disp, random_state=SEMILLA, batch_size=1, kv_cache=True)
     clf.fit(X, y)
     p = []
     for i in range(0, len(T), 1024):

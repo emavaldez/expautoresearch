@@ -197,14 +197,16 @@ def make_features(df: pd.DataFrame) -> pd.DataFrame:
 # 201906) deja por cliente y mes: su estado (emb_*), la sorpresa de ver el mes m desde m - 1 (sor_*), cuántos meses de la
 # ventana tiene (red_meses) y su pronóstico de m + 1 para 20 variables (pron_*). No llevan lags.
 # La familia "sup" (lineas/red_sup.py) es esa red ajustada con la clase: su probabilidad depende del mes que se puntúa
-# (fuera de muestra por cliente en los meses de entrenamiento), así que se toma la de ese mes (el último de df).
+# (fuera de muestra por cliente en los meses de entrenamiento), así que se toma la de ese mes (el último de df). La
+# familia "tab" (lineas/d2_tabicl_col.py) es lo mismo con TabICL en lugar de la red.
 FAMILIAS_RED = {"emb": "emb_", "sor": "sor_", "meses": "red_meses", "pron": "pron_"}
+POR_MES_RED = {"sup": ("red_sup_v{}", "red_sup"), "tab": ("tabicl_sup", "tabicl")}  # familia: (archivo, columna)
 _RED = {}
 
 
-def _tabla_red(nombre: str) -> pd.DataFrame:
+def _tabla_red(archivo: str) -> pd.DataFrame:
     import config
-    ruta = config.CACHE / "lineas" / f"{nombre}_v{CAMBIOS['red_ventana']}.parquet"
+    ruta = config.CACHE / "lineas" / f"{archivo.format(CAMBIOS['red_ventana'])}.parquet"
     if ruta not in _RED:
         t = pd.read_parquet(ruta)
         _RED[ruta] = t.set_index(["numero_de_cliente", "foto_mes"] + (["mes_puntua"] if "mes_puntua" in t else []))
@@ -215,16 +217,17 @@ def columnas_red(df: pd.DataFrame) -> pd.DataFrame:
     familias = [f.strip() for f in CAMBIOS["red_columnas"].split(",") if f.strip()]
     ids, meses = df.numero_de_cliente.to_numpy(), df.foto_mes.to_numpy()
     partes = []
-    pref = tuple(FAMILIAS_RED[f] for f in familias if f != "sup")
+    pref = tuple(FAMILIAS_RED[f] for f in familias if f not in POR_MES_RED)
     if pref:
-        t = _tabla_red("red_pre")
+        t = _tabla_red("red_pre_v{}")
         cols = [c for c in t.columns if c.startswith(pref)]
         partes.append(pd.DataFrame(t.reindex(pd.MultiIndex.from_arrays([ids, meses]))[cols].to_numpy(np.float32),
                                    index=df.index, columns=cols))
-    if "sup" in familias:
-        t = _tabla_red("red_sup")
-        clave = pd.MultiIndex.from_arrays([ids, meses, np.full(len(df), int(meses.max()))])
-        partes.append(pd.DataFrame({"red_sup": t.reindex(clave)["red_sup"].to_numpy(np.float32)}, index=df.index))
+    for f in familias:
+        if f in POR_MES_RED:
+            archivo, col = POR_MES_RED[f]
+            clave = pd.MultiIndex.from_arrays([ids, meses, np.full(len(df), int(meses.max()))])
+            partes.append(pd.DataFrame({col: _tabla_red(archivo).reindex(clave)[col].to_numpy(np.float32)}, index=df.index))
     return pd.concat(partes, axis=1)
 
 
