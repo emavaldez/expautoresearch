@@ -1,0 +1,13 @@
+201907: mitad 0 lista (852 s)
+201907: mitad 1 lista (1655 s)
+201907: TabICL solo AUC 0.9049 | meseta 292.0 M | AUC fuera de muestra en entrenamiento 0.9419 (2661 s)
+201908: mitad 0 lista (3679 s)
+201908: mitad 1 lista (4643 s)
+201908: TabICL solo AUC 0.9086 | meseta 194.6 M | AUC fuera de muestra en entrenamiento 0.9420 (5683 s)
+201909: mitad 0 lista (6733 s)
+201909: mitad 1 lista (7724 s)
+201909: TabICL solo AUC 0.9065 | meseta 239.1 M | AUC fuera de muestra en entrenamiento 0.9364 (8920 s)
+201910: mitad 0 lista (9947 s)
+201910: mitad 1 lista (10915 s)
+201910: TabICL solo AUC 0.9200 | meseta 267.5 M | AUC fuera de muestra en entrenamiento 0.9333 (11889 s)
+listo en 11890 s
