@@ -187,7 +187,29 @@ def make_features(df: pd.DataFrame) -> pd.DataFrame:
         for k, a in historia(*(df[n].to_numpy(float) for n in (c, f"{c}_lag1", f"{c}_lag2"))).items():
             hist[f"{c}_{k}"] = a.astype("float32")
     df = pd.concat([df, pd.DataFrame(hist, index=df.index)], axis=1)
-    return df if CAMBIOS["sin_fe_catedra"] else fe_historico_catedra(df)
+    df = df if CAMBIOS["sin_fe_catedra"] else fe_historico_catedra(df)
+    return pd.concat([df, columnas_red(df)], axis=1) if CAMBIOS["red_columnas"] else df
+
+
+# ---------------------------------------------------------------- v4: columnas de la red preentrenada (lineas/red_pre.py)
+#
+# Una GRU preentrenada sin etiquetas (predice el mes siguiente de cada cliente, con ventanas que terminan a lo sumo en
+# 201906) deja por cliente y mes: su estado (emb_*), la sorpresa de ver el mes m desde m - 1 (sor_*), cuántos meses de la
+# ventana tiene (red_meses) y su pronóstico de m + 1 para 20 variables (pron_*). No llevan lags.
+FAMILIAS_RED = {"emb": "emb_", "sor": "sor_", "meses": "red_meses", "pron": "pron_"}
+_RED = {}
+
+
+def columnas_red(df: pd.DataFrame) -> pd.DataFrame:
+    import config
+    ruta = config.CACHE / "lineas" / f"red_pre_v{CAMBIOS['red_ventana']}.parquet"
+    if ruta not in _RED:
+        _RED[ruta] = pd.read_parquet(ruta).set_index(["numero_de_cliente", "foto_mes"])
+    t = _RED[ruta]
+    pref = tuple(FAMILIAS_RED[f.strip()] for f in CAMBIOS["red_columnas"].split(",") if f.strip())
+    cols = [c for c in t.columns if c.startswith(pref)]
+    clave = pd.MultiIndex.from_arrays([df.numero_de_cliente.to_numpy(), df.foto_mes.to_numpy()])
+    return pd.DataFrame(t.reindex(clave)[cols].to_numpy(np.float32), index=df.index, columns=cols)
 
 
 # ---------------------------------------------------------------- v4: variables propuestas por el agente en v3 (H28)
@@ -357,6 +379,8 @@ CAMBIOS = {
     "supervivencia": 0,             # K: el general como riesgo mes a mes (supervivencia en tiempo discreto) hasta K meses; 0 = multiclase
     "superv_intermedio": False,     # con supervivencia: las filas de m - 1 entran sólo para el riesgo del mes siguiente (k = 1)
     "superv_modelos": "uno",        # con supervivencia: "uno" (un modelo con la columna horizonte) o "separados" (uno por k)
+    "red_columnas": "",             # columnas de la red preentrenada sin etiquetas: familias de "emb,sor,meses,pron" (ver columnas_red)
+    "red_ventana": 6,               # meses que lee esa red (6, o 3: sin el desfase de los primeros meses de 2019)
 }
 
 

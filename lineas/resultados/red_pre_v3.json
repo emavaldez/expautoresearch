@@ -1,0 +1,42 @@
+{
+ "perdida_validacion": 0.018109121546149253,
+ "ventanas": 680113,
+ "pronostico": [
+  "Visa_mfinanciacion_limite",
+  "ctrx_quarter",
+  "mcaja_ahorro",
+  "mcuenta_corriente",
+  "mtarjeta_visa_consumo",
+  "Visa_Finiciomora",
+  "mcuentas_saldo",
+  "Visa_mpagospesos",
+  "mpasivos_margen",
+  "ctarjeta_visa",
+  "Visa_mpagominimo",
+  "ctarjeta_visa_transacciones",
+  "cprestamos_personales",
+  "cpayroll_trx",
+  "mrentabilidad_annual",
+  "mactivos_margen",
+  "Master_fechaalta",
+  "cliente_edad",
+  "Visa_fechaalta",
+  "mpayroll"
+ ],
+ "diagnostico": {
+  "crudas": {
+   "auc": 0.8622222748980239,
+   "meseta": 238997150.87281793
+  },
+  "huella": {
+   "auc": 0.8727233139616434,
+   "meseta": 235767238.15461344
+  },
+  "crudas+huella": {
+   "auc": 0.8597525814708753,
+   "meseta": 236291315.46134663
+  }
+ },
+ "columnas": 110,
+ "segundos": 130
+}
