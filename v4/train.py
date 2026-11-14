@@ -354,6 +354,9 @@ CAMBIOS = {
     "miembros": [],                 # el general con otras constantes (ver miembro()), cada uno un miembro más del ensamble
     "red": 0.0,                     # a: el puntaje mezcla en logits (1 - a) del general y a de una red neuronal (red_general)
     "ranking": "",                  # el general ordena con este objetivo de LightGBM (rank_xendcg, lambdarank) en lugar de clasificar
+    "supervivencia": 0,             # K: el general como riesgo mes a mes (supervivencia en tiempo discreto) hasta K meses; 0 = multiclase
+    "superv_intermedio": False,     # con supervivencia: las filas de m - 1 entran sólo para el riesgo del mes siguiente (k = 1)
+    "superv_modelos": "uno",        # con supervivencia: "uno" (un modelo con la columna horizonte) o "separados" (uno por k)
 }
 
 
@@ -545,8 +548,12 @@ def puntaje(P: np.ndarray) -> np.ndarray:
 
 
 def base(train: pd.DataFrame, score: pd.DataFrame, seed: int, peso_fila=None, objetivo=None, dificiles=None,
-         baja3=None, suave=None, extra=None, fuera=None) -> np.ndarray:
+         baja3=None, suave=None, extra=None, fuera=None, intermedio=None) -> np.ndarray:
     """El general (E019 ya no tiene especialista ni segunda etapa). Devuelve el puntaje de cada fila de score."""
+    if CAMBIOS["supervivencia"] and objetivo in (None, "multiclase"):
+        assert peso_fila is None and dificiles is None and baja3 is None and suave is None and extra is None, \
+            "supervivencia no se combina con la franja 5, continua_dificiles, baja3, maestro ni el intermedio de antes"
+        return supervivencia(train, score, seed, intermedio, fuera)
     train, cols, y, w, objetivo = preparar(train, seed, peso_fila, objetivo, dificiles, baja3, suave, extra)
     if fuera:  # v4: deriva
         cols = [c for c in cols if c not in fuera]
@@ -562,6 +569,91 @@ def base(train: pd.DataFrame, score: pd.DataFrame, seed: int, peso_fila=None, ob
     model = lgb.train({**PARAMS, **diversos(seed), **turno(seed).get("params", {}), "objective": "multiclassova" if CAMBIOS["ova"] else "multiclass", "num_class": clases, "seed": seed}, dtrain,
                       num_boost_round=NUM_ROUNDS)
     return puntaje(model.predict(score[cols]))
+
+
+# ---------------------------------------------------------------- v4: supervivencia en tiempo discreto
+#
+# La pregunta deja de ser "¿en qué clase cae?" y pasa a ser el riesgo de cada mes: h_k = P(no está en m + k | estaba en
+# m + k - 1), con lo que se ve en m. Cada fila de entrenamiento se copia una vez por horizonte en el que sigue en riesgo
+# y cuya respuesta ya se conoce al puntuar (nada posterior al mes que se puntúa):
+# - k = 1: todas; la respuesta es BAJA+1.
+# - k = 2: las que no son BAJA+1; la respuesta es BAJA+2.
+# - k = 3: las CONTINUA cuyo m + 3 se conoce (está entre los meses de entrenamiento, el intermedio y el que se puntúa).
+# - El intermedio (m - 1) sólo sabe su k = 1. Con superv_intermedio entra para esa pregunta y para ninguna otra: V79 lo
+#   metía con sus BAJA+2, todavía desconocidas, como CONTINUA, y perdió 20 M por mes.
+# El puntaje es el de la multiclase con las probabilidades armadas desde los riesgos: P(BAJA+1) = h1,
+# P(BAJA+2) = (1 - h1) h2 y P(se va a los tres meses) = (1 - h1)(1 - h2) h3.
+
+def presentes_por_mes(*partes) -> dict:
+    """{mes: clientes presentes} de los DataFrames dados."""
+    out = {}
+    for x in partes:
+        if x is not None and len(x):
+            for m, g in x.groupby("foto_mes").numero_de_cliente:
+                out[int(m)] = set(g)
+    return out
+
+
+def filas_supervivencia(train: pd.DataFrame, intermedio, score: pd.DataFrame, seed: int) -> tuple:
+    """La tabla persona-período: (X con la columna horizonte, y, columnas sin horizonte). Las CONTINUA se submuestrean
+    por cliente y mes, con el mismo sorteo que el general multiclase, antes de copiarlas: las copias van juntas."""
+    K = int(CAMBIOS["supervivencia"])
+    months = sorted(train.foto_mes.unique())[-TRAIN_MONTHS_BACK:]
+    todo = train[train.foto_mes.isin(months)]
+    cols = _cols(todo)
+    clase = todo.clase_ternaria.to_numpy()
+    sigue = (np.random.default_rng(seed).random(len(todo)) < UNDERSAMPLING) | (clase != "CONTINUA")
+    t, clase = todo[sigue], clase[sigue]
+    partes = [(t, 1, clase == "BAJA+1"), (t[clase != "BAJA+1"], 2, clase[clase != "BAJA+1"] == "BAJA+2")]
+    if K >= 3:
+        from prepare import sumar_meses
+        presentes = presentes_por_mes(train, intermedio, score)
+        mes, ids = t.foto_mes.to_numpy(), t.numero_de_cliente
+        en3, fuera3 = np.zeros(len(t), bool), np.zeros(len(t), bool)
+        for m in months:
+            if sumar_meses(m, 3) in presentes:
+                f = (mes == m) & (clase == "CONTINUA")
+                en3 |= f
+                fuera3[f] = ~ids[f].isin(presentes[sumar_meses(m, 3)]).to_numpy()
+        if en3.any():
+            partes.append((t[en3], 3, fuera3[en3]))
+    if CAMBIOS["superv_intermedio"] and intermedio is not None and len(intermedio):
+        b1 = intermedio.baja1.to_numpy(bool)
+        k1 = b1 | (np.random.default_rng(seed + 1).random(len(intermedio)) < UNDERSAMPLING)
+        partes.append((intermedio[k1].drop(columns=["baja1"]), 1, b1[k1]))
+    X = pd.concat([x[cols + ["foto_mes"]].assign(horizonte=np.int8(k)) for x, k, _ in partes], ignore_index=True)
+    y = np.concatenate([np.asarray(r, dtype=np.int8) for _, _, r in partes])
+    # internet: su efecto se aprende sólo del último mes con clase (ver preparar); el intermedio, que es más nuevo, tampoco se toca
+    internet = [c for c in cols if c.startswith("internet")]
+    if not CAMBIOS["sin_enmascarar_internet"]:
+        viejos = (X.foto_mes < months[-1]).to_numpy()
+        X.loc[viejos, [c for c in internet if "_delta" not in c]] = RESTO_INTERNET
+        X.loc[viejos, [c for c in internet if "_delta" in c]] = 0
+    return X, y, cols
+
+
+def supervivencia(train: pd.DataFrame, score: pd.DataFrame, seed: int, intermedio=None, fuera=None) -> np.ndarray:
+    """v4: el general como riesgo mes a mes. Devuelve el puntaje de la multiclase armado desde h1, h2 (y h3)."""
+    K = int(CAMBIOS["supervivencia"])
+    X, y, cols = filas_supervivencia(train, intermedio, score, seed)
+    if fuera:
+        cols = [c for c in cols if c not in fuera]
+    params = {**PARAMS, **diversos(seed), **turno(seed).get("params", {}), "objective": "binary", "seed": seed}
+    h = {}
+    if CAMBIOS["superv_modelos"] == "uno":
+        m = lgb.train(params, lgb.Dataset(X[cols + ["horizonte"]], label=y, free_raw_data=True), num_boost_round=NUM_ROUNDS)
+        for k in range(1, K + 1):
+            h[k] = m.predict(score[cols].assign(horizonte=np.int8(k)))
+    else:
+        hz = X.horizonte.to_numpy()
+        for k in range(1, K + 1):
+            m = lgb.train(params, lgb.Dataset(X.loc[hz == k, cols], label=y[hz == k], free_raw_data=True),
+                          num_boost_round=NUM_ROUNDS)
+            h[k] = m.predict(score[cols])
+    s = (1 - h[1]) * h[2] + CAMBIOS["puntaje_baja1"] * h[1]
+    if K >= 3 and CAMBIOS["puntaje_baja3"]:
+        s = s + CAMBIOS["puntaje_baja3"] * (1 - h[1]) * (1 - h[2]) * h[3]
+    return s
 
 
 # ---------------------------------------------------------------- v4: canaritos en el general
@@ -1128,7 +1220,8 @@ def train_and_predict(train: pd.DataFrame, score: pd.DataFrame, seed: int, inter
              if CAMBIOS["maestro"] or CAMBIOS["intermedio_suave"] else None,
              extra=intermedio_suave(train, intermedio, score) if CAMBIOS["intermedio_suave"]
              else intermedio_plano(intermedio) if CAMBIOS["intermedio_plano"] else None,
-             fuera=fuera_del_general(train, score, seed))
+             fuera=fuera_del_general(train, score, seed),
+             intermedio=intermedio if CAMBIOS["supervivencia"] else None)
     otros = [f(train, score, seed) for k, f in ENSAMBLE.items() if CAMBIOS[k]]
     otros += [miembro(c, train, score, seed) for c in CAMBIOS["miembros"]]
     if otros:
