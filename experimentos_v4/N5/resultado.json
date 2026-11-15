@@ -1,0 +1,74 @@
+{
+ "id": "N5",
+ "titulo": "Probabilidad de la red de secuencias ajustada con la clase como columna (stacking)",
+ "cambio": "red_columnas='sup'; red_ventana=3",
+ "tipo": "agrega",
+ "paso": 139,
+ "vigente": "R6",
+ "pred_meseta": "+1",
+ "decision": "se descarta",
+ "etapa": "screening",
+ "segundos": 1906,
+ "fecha": "2026-11-14 17:28",
+ "seleccion": {
+  "vigente": {
+   "meseta": 270648256.4422278,
+   "ganancia": 268427500.0,
+   "auc": 0.9135642629939094
+  },
+  "cambio": {
+   "meseta": 272860303.4081463,
+   "ganancia": 270994166.6666667,
+   "auc": 0.9140279988958208
+  }
+ },
+ "vs_vigente": {
+  "screening": {
+   "meseta": {
+    "delta": 2212046.9659185507,
+    "por_mes": {
+     "201907": 548765.5860349536,
+     "201908": 1761234.4139650762,
+     "201909": 4326140.897755623
+    },
+    "meses_ganados": 3,
+    "pareado": {
+     "media": 410218.62011637294,
+     "se": 1165402.3487623807,
+     "ganadas": 3,
+     "n": 5
+    }
+   },
+   "ganancia": {
+    "delta": 2566666.6666666665,
+    "por_mes": {
+     "201907": 0.0,
+     "201908": -2200000.0,
+     "201909": 9900000.0
+    },
+    "meses_ganados": 1,
+    "pareado": {
+     "media": 2933333.333333333,
+     "se": 905599.8625834209,
+     "ganadas": 5,
+     "n": 5
+    }
+   },
+   "auc": {
+    "delta": 0.00046373590191139957,
+    "por_mes": {
+     "201907": 0.0007060969663079675,
+     "201908": 0.000816865513195153,
+     "201909": -0.00013175477376892175
+    },
+    "meses_ganados": 2,
+    "pareado": {
+     "media": 0.0003831526023953424,
+     "se": 0.00025672873672206005,
+     "ganadas": 4,
+     "n": 5
+    }
+   }
+  }
+ }
+}

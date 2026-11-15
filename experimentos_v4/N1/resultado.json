@@ -1,0 +1,74 @@
+{
+ "id": "N1",
+ "titulo": "Sorpresa de la red preentrenada (6 meses) como columnas",
+ "cambio": "red_columnas='sor,meses'",
+ "tipo": "agrega",
+ "paso": 135,
+ "vigente": "R6",
+ "pred_meseta": "+1",
+ "decision": "se descarta",
+ "etapa": "screening",
+ "segundos": 3403,
+ "fecha": "2026-11-14 14:05",
+ "seleccion": {
+  "vigente": {
+   "meseta": 270648256.4422278,
+   "ganancia": 268427500.0,
+   "auc": 0.9135642629939094
+  },
+  "cambio": {
+   "meseta": 269218393.599335,
+   "ganancia": 266227500.0,
+   "auc": 0.9134507283673431
+  }
+ },
+ "vs_vigente": {
+  "screening": {
+   "meseta": {
+    "delta": -1429862.842892766,
+    "por_mes": {
+     "201907": -4753522.443890274,
+     "201908": -797500.0,
+     "201909": 1261433.9152119756
+    },
+    "meses_ganados": 1,
+    "pareado": {
+     "media": -1750042.3940149564,
+     "se": 731502.84045735,
+     "ganadas": 1,
+     "n": 5
+    }
+   },
+   "ganancia": {
+    "delta": -2200000.0,
+    "por_mes": {
+     "201907": -8800000.0,
+     "201908": -3300000.0,
+     "201909": 5500000.0
+    },
+    "meses_ganados": 1,
+    "pareado": {
+     "media": -513333.3333333334,
+     "se": 662033.9031264855,
+     "ganadas": 1,
+     "n": 5
+    }
+   },
+   "auc": {
+    "delta": -0.00011353462656634357,
+    "por_mes": {
+     "201907": -2.852988544432833e-05,
+     "201908": 0.0001434906951230941,
+     "201909": -0.0004555646893777965
+    },
+    "meses_ganados": 1,
+    "pareado": {
+     "media": -0.000236960419890712,
+     "se": 0.0002379843295985107,
+     "ganadas": 2,
+     "n": 5
+    }
+   }
+  }
+ }
+}

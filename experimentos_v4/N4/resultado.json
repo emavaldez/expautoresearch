@@ -1,0 +1,74 @@
+{
+ "id": "N4",
+ "titulo": "Huella, sorpresa y meses de la red de 3 meses como columnas",
+ "cambio": "red_columnas='emb,sor,meses'; red_ventana=3",
+ "tipo": "agrega",
+ "paso": 138,
+ "vigente": "R6",
+ "pred_meseta": "+1",
+ "decision": "se descarta",
+ "etapa": "screening",
+ "segundos": 2973,
+ "fecha": "2026-11-14 16:56",
+ "seleccion": {
+  "vigente": {
+   "meseta": 270648256.4422278,
+   "ganancia": 268427500.0,
+   "auc": 0.9135642629939094
+  },
+  "cambio": {
+   "meseta": 263241521.1970075,
+   "ganancia": 260727500.0,
+   "auc": 0.9133517800454894
+  }
+ },
+ "vs_vigente": {
+  "screening": {
+   "meseta": {
+    "delta": -7406735.245220284,
+    "por_mes": {
+     "201907": -12085461.346633434,
+     "201908": -10558011.221945137,
+     "201909": 423266.8329177201
+    },
+    "meses_ganados": 1,
+    "pareado": {
+     "media": -4741329.177057354,
+     "se": 1570274.3375440158,
+     "ganadas": 0,
+     "n": 5
+    }
+   },
+   "ganancia": {
+    "delta": -7700000.0,
+    "por_mes": {
+     "201907": -14300000.0,
+     "201908": -11000000.0,
+     "201909": 2200000.0
+    },
+    "meses_ganados": 1,
+    "pareado": {
+     "media": -3153333.333333333,
+     "se": 981133.1317523743,
+     "ganadas": 0,
+     "n": 5
+    }
+   },
+   "auc": {
+    "delta": -0.00021248294842009705,
+    "por_mes": {
+     "201907": 0.00026348257727804025,
+     "201908": -0.0004478032353425476,
+     "201909": -0.00045312818719578374
+    },
+    "meses_ganados": 1,
+    "pareado": {
+     "media": -0.00027697650401710134,
+     "se": 0.0002080015649441244,
+     "ganadas": 2,
+     "n": 5
+    }
+   }
+  }
+ }
+}

@@ -139,3 +139,9 @@ paso	id	cambio	tipo	pred_meseta	etapa	d_meseta	pareado_meseta	se_meseta	ganadas	
 138	N4	red_columnas='emb,sor,meses'; red_ventana=3	agrega	+1	screening	-7406735	-4741329	1570274	0/5	1	-7700000	-0.00021	se descarta	R6	2973	2026-11-14 16:56
 139	N5	red_columnas='sup'; red_ventana=3	agrega	+1	screening	2212047	410219	1165402	3/5	3	2566667	0.00046	se descarta	R6	1906	2026-11-14 17:28
 140	N6	red_columnas='tab'	agrega	0	screening	-5877411	-3103262	1122994	0/5	0	-5133333	8e-05	se descarta	R6	2188	2026-11-14 18:04
+141	S2	supervivencia=3; superv_intermedio=True	agrega	0	screening	-5727955	-4229655	941022	0/5	1	-3666667	-0.00092	se descarta	R6	895	2026-11-15 00:21
+142	S3	supervivencia=2; superv_intermedio=True; superv_modelos='separados'	agrega	0	screening	-1116482	-1099479	899464	1/5	2	-366667	-0.00085	se descarta	R6	1166	2026-11-15 00:41
+143	V121	red=0.2	agrega	+1	screening	-1993967	-1430114	531514	1/5	0	0	-0.00064	se descarta	R6	1875	2026-11-15 01:12
+144	V122	red=0.4	agrega	0	screening	-6760588	-4285131	834777	0/5	0	-5500000	-0.00256	se descarta	R6	1585	2026-11-15 01:39
+145	V123	ranking='rank_xendcg'	agrega	-2	screening	-4059462	-4691962	1264783	0/5	0	-5500000	-0.00882	se descarta	R6	686	2026-11-15 01:50
+146	V124	ranking='lambdarank'	agrega	-3	screening	-27390869	-27940718	1304240	0/5	0	-29333333	-0.01351	se descarta	R6	402	2026-11-15 01:57

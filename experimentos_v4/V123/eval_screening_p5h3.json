@@ -1,0 +1,176 @@
+{
+ "201907": {
+  "train_meses": [
+   201903,
+   201904,
+   201905
+  ],
+  "filas_train": 378501,
+  "clientes": 129853,
+  "baja2": 656,
+  "columnas": 1530,
+  "aviso": "pidi\u00f3 4 meses de entrenamiento y hay 3 con historia completa en la ventana",
+  "semillas": {
+   "800011": {
+    "ganancia": 307862500.0,
+    "envios": 4285,
+    "meseta": 307892743.1421446,
+    "envios_meseta": 4764,
+    "auc": 0.8981051601666353
+   },
+   "800029": {
+    "ganancia": 304562500.0,
+    "envios": 4285,
+    "meseta": 306592082.2942643,
+    "envios_meseta": 4010,
+    "auc": 0.8977436518291125
+   },
+   "800053": {
+    "ganancia": 299062500.0,
+    "envios": 4285,
+    "meseta": 303267051.1221945,
+    "envios_meseta": 3695,
+    "auc": 0.8931022831082123
+   },
+   "800057": {
+    "ganancia": 305662500.0,
+    "envios": 4285,
+    "meseta": 309420056.1097257,
+    "envios_meseta": 4693,
+    "auc": 0.9024618081821352
+   },
+   "800077": {
+    "ganancia": 307862500.0,
+    "envios": 4285,
+    "meseta": 310267138.40399003,
+    "envios_meseta": 3621,
+    "auc": 0.9033305774109004
+   }
+  },
+  "ensamble": {
+   "ganancia": 312262500.0,
+   "envios": 4285,
+   "aciertos": 391,
+   "meseta": 314642381.54613465,
+   "envios_meseta": 4022,
+   "auc": 0.9056917027069835
+  },
+  "segundos": 196.6
+ },
+ "201908": {
+  "train_meses": [
+   201903,
+   201904,
+   201905,
+   201906
+  ],
+  "filas_train": 506871,
+  "clientes": 131775,
+  "baja2": 543,
+  "columnas": 1530,
+  "semillas": {
+   "800011": {
+    "ganancia": 215902500.0,
+    "envios": 4349,
+    "meseta": 215829669.57605985,
+    "envios_meseta": 4411,
+    "auc": 0.894696536194963
+   },
+   "800029": {
+    "ganancia": 210402500.0,
+    "envios": 4349,
+    "meseta": 211055847.88029927,
+    "envios_meseta": 4702,
+    "auc": 0.8920854125099973
+   },
+   "800053": {
+    "ganancia": 210402500.0,
+    "envios": 4349,
+    "meseta": 216654943.89027432,
+    "envios_meseta": 3177,
+    "auc": 0.8959083694943918
+   },
+   "800057": {
+    "ganancia": 207102500.0,
+    "envios": 4349,
+    "meseta": 213931209.47630924,
+    "envios_meseta": 3654,
+    "auc": 0.8938131667791578
+   },
+   "800077": {
+    "ganancia": 211502500.0,
+    "envios": 4349,
+    "meseta": 213342119.70074812,
+    "envios_meseta": 4004,
+    "auc": 0.8923615601773452
+   }
+  },
+  "ensamble": {
+   "ganancia": 214802500.0,
+   "envios": 4349,
+   "aciertos": 304,
+   "meseta": 218552855.36159602,
+   "envios_meseta": 3262,
+   "auc": 0.9025165755960344
+  },
+  "segundos": 246.4
+ },
+ "201909": {
+  "train_meses": [
+   201904,
+   201905,
+   201906,
+   201907
+  ],
+  "filas_train": 511102,
+  "clientes": 133419,
+  "baja2": 615,
+  "columnas": 1530,
+  "semillas": {
+   "800011": {
+    "ganancia": 262817500.0,
+    "envios": 4403,
+    "meseta": 269021733.1670823,
+    "envios_meseta": 3454,
+    "auc": 0.9031107031500423
+   },
+   "800029": {
+    "ganancia": 271617500.0,
+    "envios": 4403,
+    "meseta": 271992281.79551125,
+    "envios_meseta": 3458,
+    "auc": 0.8974772774745006
+   },
+   "800053": {
+    "ganancia": 265017500.0,
+    "envios": 4403,
+    "meseta": 264648410.2244389,
+    "envios_meseta": 4385,
+    "auc": 0.8996818589311762
+   },
+   "800057": {
+    "ganancia": 262817500.0,
+    "envios": 4403,
+    "meseta": 262852749.3765586,
+    "envios_meseta": 4489,
+    "auc": 0.8975270115039634
+   },
+   "800077": {
+    "ganancia": 260617500.0,
+    "envios": 4403,
+    "meseta": 260756302.99251866,
+    "envios_meseta": 4379,
+    "auc": 0.8971852400370937
+   }
+  },
+  "ensamble": {
+   "ganancia": 261717500.0,
+   "envios": 4403,
+   "aciertos": 348,
+   "meseta": 266571147.13216954,
+   "envios_meseta": 3148,
+   "auc": 0.9060217110710006
+  },
+  "segundos": 243.1
+ }
+}

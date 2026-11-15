@@ -1,0 +1,5 @@
+201907: red sola AUC 0.8772 | meseta 242.0 M | AUC fuera de muestra en entrenamiento 0.9152 (59 s)
+201908: red sola AUC 0.8829 | meseta 176.3 M | AUC fuera de muestra en entrenamiento 0.9195 (71 s)
+201909: red sola AUC 0.8909 | meseta 221.8 M | AUC fuera de muestra en entrenamiento 0.9139 (84 s)
+201910: red sola AUC 0.9056 | meseta 238.4 M | AUC fuera de muestra en entrenamiento 0.9078 (97 s)
+listo en 97 s -> /Users/emmanuelvaldez/.cache/expautoresearch/lineas/red_sup_v3.parquet

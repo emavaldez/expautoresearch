@@ -1,0 +1,74 @@
+{
+ "id": "S3",
+ "titulo": "Supervivencia con un modelo por horizonte (2 horizontes y el intermedio)",
+ "cambio": "supervivencia=2; superv_intermedio=True; superv_modelos='separados'",
+ "tipo": "agrega",
+ "paso": 142,
+ "vigente": "R6",
+ "pred_meseta": "0",
+ "decision": "se descarta",
+ "etapa": "screening",
+ "segundos": 1166,
+ "fecha": "2026-11-15 00:41",
+ "seleccion": {
+  "vigente": {
+   "meseta": 270648256.4422278,
+   "ganancia": 268427500.0,
+   "auc": 0.9135642629939094
+  },
+  "cambio": {
+   "meseta": 269531774.729842,
+   "ganancia": 268060833.33333334,
+   "auc": 0.9127101874309599
+  }
+ },
+ "vs_vigente": {
+  "screening": {
+   "meseta": {
+    "delta": -1116481.712385704,
+    "por_mes": {
+     "201907": -7208634.663341641,
+     "201908": 3677182.044887781,
+     "201909": 182007.48129674792
+    },
+    "meses_ganados": 2,
+    "pareado": {
+     "media": -1099478.8029925148,
+     "se": 899463.6402660256,
+     "ganadas": 1,
+     "n": 5
+    }
+   },
+   "ganancia": {
+    "delta": -366666.6666666667,
+    "por_mes": {
+     "201907": -7700000.0,
+     "201908": 2200000.0,
+     "201909": 4400000.0
+    },
+    "meses_ganados": 2,
+    "pareado": {
+     "media": 1100000.0,
+     "se": 1232567.3296912515,
+     "ganadas": 4,
+     "n": 5
+    }
+   },
+   "auc": {
+    "delta": -0.0008540755629495486,
+    "por_mes": {
+     "201907": -0.0009989235572750443,
+     "201908": -0.00014161023026770803,
+     "201909": -0.0014216929013058932
+    },
+    "meses_ganados": 0,
+    "pareado": {
+     "media": -0.0009518251709590938,
+     "se": 0.00016701800721410128,
+     "ganadas": 0,
+     "n": 5
+    }
+   }
+  }
+ }
+}

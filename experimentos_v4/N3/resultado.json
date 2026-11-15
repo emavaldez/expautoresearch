@@ -1,0 +1,74 @@
+{
+ "id": "N3",
+ "titulo": "Pronóstico de la red para el mes siguiente (20 variables) como columnas",
+ "cambio": "red_columnas='pron'",
+ "tipo": "agrega",
+ "paso": 137,
+ "vigente": "R6",
+ "pred_meseta": "0",
+ "decision": "se descarta",
+ "etapa": "screening",
+ "segundos": 3482,
+ "fecha": "2026-11-14 16:04",
+ "seleccion": {
+  "vigente": {
+   "meseta": 270648256.4422278,
+   "ganancia": 268427500.0,
+   "auc": 0.9135642629939094
+  },
+  "cambio": {
+   "meseta": 261492790.93931833,
+   "ganancia": 259627500.0,
+   "auc": 0.9135410843017118
+  }
+ },
+ "vs_vigente": {
+  "screening": {
+   "meseta": {
+    "delta": -9155465.502909401,
+    "por_mes": {
+     "201907": -18867743.14214462,
+     "201908": -7783940.149625957,
+     "201909": -814713.2169576287
+    },
+    "meses_ganados": 0,
+    "pareado": {
+     "media": -7182629.675810474,
+     "se": 1633234.9012140483,
+     "ganadas": 0,
+     "n": 5
+    }
+   },
+   "ganancia": {
+    "delta": -8800000.0,
+    "por_mes": {
+     "201907": -19800000.0,
+     "201908": -5500000.0,
+     "201909": -1100000.0
+    },
+    "meses_ganados": 0,
+    "pareado": {
+     "media": -6013333.333333333,
+     "se": 1320000.0000000002,
+     "ganadas": 0,
+     "n": 5
+    }
+   },
+   "auc": {
+    "delta": -2.3178692197737643e-05,
+    "por_mes": {
+     "201907": 0.0001243020443161269,
+     "201908": -3.356770100093609e-05,
+     "201909": -0.00016027041990840374
+    },
+    "meses_ganados": 1,
+    "pareado": {
+     "media": 4.184968383800967e-05,
+     "se": 0.0002481092482991977,
+     "ganadas": 3,
+     "n": 5
+    }
+   }
+  }
+ }
+}

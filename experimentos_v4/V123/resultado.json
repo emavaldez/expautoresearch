@@ -1,0 +1,74 @@
+{
+ "id": "V123",
+ "titulo": "El general con un objetivo de orden (rank_xendcg; sobre R6)",
+ "cambio": "ranking='rank_xendcg'",
+ "tipo": "agrega",
+ "paso": 145,
+ "vigente": "R6",
+ "pred_meseta": "-2",
+ "decision": "se descarta",
+ "etapa": "screening",
+ "segundos": 686,
+ "fecha": "2026-11-15 01:50",
+ "seleccion": {
+  "vigente": {
+   "meseta": 270648256.4422278,
+   "ganancia": 268427500.0,
+   "auc": 0.9135642629939094
+  },
+  "cambio": {
+   "meseta": 266588794.67996678,
+   "ganancia": 262927500.0,
+   "auc": 0.9047433297913395
+  }
+ },
+ "vs_vigente": {
+  "screening": {
+   "meseta": {
+    "delta": -4059461.7622610233,
+    "por_mes": {
+     "201907": -7500162.0947631,
+     "201908": -3478167.0822942555,
+     "201909": -1200056.1097257137
+    },
+    "meses_ganados": 0,
+    "pareado": {
+     "media": -4691961.7622609995,
+     "se": 1264782.9964872445,
+     "ganadas": 0,
+     "n": 5
+    }
+   },
+   "ganancia": {
+    "delta": -5500000.0,
+    "por_mes": {
+     "201907": -8800000.0,
+     "201908": -6600000.0,
+     "201909": -1100000.0
+    },
+    "meses_ganados": 0,
+    "pareado": {
+     "media": -2933333.3333333335,
+     "se": 714764.9186193241,
+     "ganadas": 0,
+     "n": 5
+    }
+   },
+   "auc": {
+    "delta": -0.008820933202569936,
+    "por_mes": {
+     "201907": -0.0066332573606160405,
+     "201908": -0.009343987766537665,
+     "201909": -0.010485554480556103
+    },
+    "meses_ganados": 0,
+    "pareado": {
+     "media": -0.015236853609058066,
+     "se": 0.0005092905554910764,
+     "ganadas": 0,
+     "n": 5
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,73 @@
+lags listos (2 s): (523417, 5, 152)
+/Users/emmanuelvaldez/experimento-autoresearch/lineas/c0_orden.py:66: RuntimeWarning: Mean of empty slice
+  res = [("media", np.nanmean(previos, 1)), ("min", np.nanmin(previos, 1)), ("max", np.nanmax(previos, 1)),
+/Users/emmanuelvaldez/experimento-autoresearch/lineas/c0_orden.py:66: RuntimeWarning: All-NaN slice encountered
+  res = [("media", np.nanmean(previos, 1)), ("min", np.nanmin(previos, 1)), ("max", np.nanmax(previos, 1)),
+/Users/emmanuelvaldez/.venvs/dmeyf/lib/python3.14/site-packages/numpy/lib/_nanfunctions_impl.py:1997: RuntimeWarning: Degrees of freedom <= 0 for slice.
+  var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+201906->201908 semilla 800011 a: AUC 0.8987 meseta 185.4 M (152 columnas, 4 s)
+201906->201908 semilla 800011 b: AUC 0.8975 meseta 183.8 M (760 columnas, 14 s)
+201906->201908 semilla 800011 c: AUC 0.9035 meseta 181.3 M (760 columnas, 22 s)
+201906->201908 semilla 800011 d: AUC 0.9010 meseta 179.4 M (912 columnas, 17 s)
+201906->201908 semilla 800011 e: AUC 0.9018 meseta 187.2 M (912 columnas, 16 s)
+/Users/emmanuelvaldez/experimento-autoresearch/lineas/c0_orden.py:66: RuntimeWarning: Mean of empty slice
+  res = [("media", np.nanmean(previos, 1)), ("min", np.nanmin(previos, 1)), ("max", np.nanmax(previos, 1)),
+/Users/emmanuelvaldez/experimento-autoresearch/lineas/c0_orden.py:66: RuntimeWarning: All-NaN slice encountered
+  res = [("media", np.nanmean(previos, 1)), ("min", np.nanmin(previos, 1)), ("max", np.nanmax(previos, 1)),
+/Users/emmanuelvaldez/.venvs/dmeyf/lib/python3.14/site-packages/numpy/lib/_nanfunctions_impl.py:1997: RuntimeWarning: Degrees of freedom <= 0 for slice.
+  var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+201906->201908 semilla 800029 a: AUC 0.8980 meseta 175.4 M (152 columnas, 8 s)
+201906->201908 semilla 800029 b: AUC 0.8957 meseta 189.9 M (760 columnas, 16 s)
+201906->201908 semilla 800029 c: AUC 0.9040 meseta 182.5 M (760 columnas, 17 s)
+201906->201908 semilla 800029 d: AUC 0.8977 meseta 179.8 M (912 columnas, 19 s)
+201906->201908 semilla 800029 e: AUC 0.9019 meseta 186.9 M (912 columnas, 17 s)
+/Users/emmanuelvaldez/experimento-autoresearch/lineas/c0_orden.py:66: RuntimeWarning: Mean of empty slice
+  res = [("media", np.nanmean(previos, 1)), ("min", np.nanmin(previos, 1)), ("max", np.nanmax(previos, 1)),
+/Users/emmanuelvaldez/experimento-autoresearch/lineas/c0_orden.py:66: RuntimeWarning: All-NaN slice encountered
+  res = [("media", np.nanmean(previos, 1)), ("min", np.nanmin(previos, 1)), ("max", np.nanmax(previos, 1)),
+/Users/emmanuelvaldez/.venvs/dmeyf/lib/python3.14/site-packages/numpy/lib/_nanfunctions_impl.py:1997: RuntimeWarning: Degrees of freedom <= 0 for slice.
+  var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+201906->201908 semilla 800053 a: AUC 0.8936 meseta 173.3 M (152 columnas, 2 s)
+201906->201908 semilla 800053 b: AUC 0.8939 meseta 189.3 M (760 columnas, 8 s)
+201906->201908 semilla 800053 c: AUC 0.9016 meseta 179.7 M (760 columnas, 13 s)
+201906->201908 semilla 800053 d: AUC 0.8991 meseta 182.6 M (912 columnas, 17 s)
+201906->201908 semilla 800053 e: AUC 0.8990 meseta 189.1 M (912 columnas, 17 s)
+/Users/emmanuelvaldez/experimento-autoresearch/lineas/c0_orden.py:66: RuntimeWarning: Mean of empty slice
+  res = [("media", np.nanmean(previos, 1)), ("min", np.nanmin(previos, 1)), ("max", np.nanmax(previos, 1)),
+/Users/emmanuelvaldez/experimento-autoresearch/lineas/c0_orden.py:66: RuntimeWarning: All-NaN slice encountered
+  res = [("media", np.nanmean(previos, 1)), ("min", np.nanmin(previos, 1)), ("max", np.nanmax(previos, 1)),
+/Users/emmanuelvaldez/.venvs/dmeyf/lib/python3.14/site-packages/numpy/lib/_nanfunctions_impl.py:1997: RuntimeWarning: Degrees of freedom <= 0 for slice.
+  var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+201907->201909 semilla 800011 a: AUC 0.8955 meseta 225.0 M (152 columnas, 4 s)
+201907->201909 semilla 800011 b: AUC 0.9030 meseta 242.0 M (760 columnas, 12 s)
+201907->201909 semilla 800011 c: AUC 0.9026 meseta 240.0 M (760 columnas, 13 s)
+201907->201909 semilla 800011 d: AUC 0.9027 meseta 243.3 M (912 columnas, 14 s)
+201907->201909 semilla 800011 e: AUC 0.9049 meseta 236.8 M (912 columnas, 14 s)
+/Users/emmanuelvaldez/experimento-autoresearch/lineas/c0_orden.py:66: RuntimeWarning: Mean of empty slice
+  res = [("media", np.nanmean(previos, 1)), ("min", np.nanmin(previos, 1)), ("max", np.nanmax(previos, 1)),
+/Users/emmanuelvaldez/experimento-autoresearch/lineas/c0_orden.py:66: RuntimeWarning: All-NaN slice encountered
+  res = [("media", np.nanmean(previos, 1)), ("min", np.nanmin(previos, 1)), ("max", np.nanmax(previos, 1)),
+/Users/emmanuelvaldez/.venvs/dmeyf/lib/python3.14/site-packages/numpy/lib/_nanfunctions_impl.py:1997: RuntimeWarning: Degrees of freedom <= 0 for slice.
+  var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+201907->201909 semilla 800029 a: AUC 0.8962 meseta 230.2 M (152 columnas, 5 s)
+201907->201909 semilla 800029 b: AUC 0.9019 meseta 246.5 M (760 columnas, 12 s)
+201907->201909 semilla 800029 c: AUC 0.9054 meseta 252.9 M (760 columnas, 24 s)
+201907->201909 semilla 800029 d: AUC 0.8975 meseta 237.8 M (912 columnas, 29 s)
+201907->201909 semilla 800029 e: AUC 0.9065 meseta 247.2 M (912 columnas, 26 s)
+/Users/emmanuelvaldez/experimento-autoresearch/lineas/c0_orden.py:66: RuntimeWarning: Mean of empty slice
+  res = [("media", np.nanmean(previos, 1)), ("min", np.nanmin(previos, 1)), ("max", np.nanmax(previos, 1)),
+/Users/emmanuelvaldez/experimento-autoresearch/lineas/c0_orden.py:66: RuntimeWarning: All-NaN slice encountered
+  res = [("media", np.nanmean(previos, 1)), ("min", np.nanmin(previos, 1)), ("max", np.nanmax(previos, 1)),
+/Users/emmanuelvaldez/.venvs/dmeyf/lib/python3.14/site-packages/numpy/lib/_nanfunctions_impl.py:1997: RuntimeWarning: Degrees of freedom <= 0 for slice.
+  var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+201907->201909 semilla 800053 a: AUC 0.8953 meseta 223.6 M (152 columnas, 15 s)
+201907->201909 semilla 800053 b: AUC 0.9057 meseta 245.0 M (760 columnas, 25 s)
+201907->201909 semilla 800053 c: AUC 0.9036 meseta 233.3 M (760 columnas, 25 s)
+201907->201909 semilla 800053 d: AUC 0.8990 meseta 232.9 M (912 columnas, 27 s)
+201907->201909 semilla 800053 e: AUC 0.9039 meseta 237.4 M (912 columnas, 26 s)
+a: AUC 0.8962 | meseta 202.2 M | contra b -13.9 ± 3.2 M
+b: AUC 0.8996 | meseta 216.1 M | contra b +0.0 ± 0.0 M
+c: AUC 0.9034 | meseta 211.6 M | contra b -4.4 ± 3.1 M
+d: AUC 0.8995 | meseta 209.3 M | contra b -6.8 ± 2.6 M
+e: AUC 0.9030 | meseta 214.1 M | contra b -2.0 ± 1.0 M
+listo en 561 s -> /Users/emmanuelvaldez/experimento-autoresearch/lineas/resultados/c0_orden.json

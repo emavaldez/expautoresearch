@@ -1,0 +1,17 @@
+panel (146623, 17, 152) en 21 s; preentrena con ventanas hasta 201906 en mps
+época 1: pérdida de validación 0.02169 (11 s)
+época 2: pérdida de validación 0.02064 (8 s)
+época 3: pérdida de validación 0.02029 (8 s)
+época 4: pérdida de validación 0.02017 (8 s)
+época 5: pérdida de validación 0.02011 (8 s)
+época 6: pérdida de validación 0.02006 (10 s)
+época 7: pérdida de validación 0.02002 (8 s)
+época 8: pérdida de validación 0.01996 (8 s)
+época 9: pérdida de validación 0.01995 (10 s)
+época 10: pérdida de validación 0.01992 (10 s)
+época 11: pérdida de validación 0.01989 (10 s)
+época 12: pérdida de validación 0.01989 (10 s)
+logística crudas: AUC 0.8622 | meseta 239.0 M
+logística huella: AUC 0.8741 | meseta 224.1 M
+logística crudas+huella: AUC 0.8607 | meseta 226.3 M
+listo en 176 s -> /Users/emmanuelvaldez/.cache/expautoresearch/lineas/red_pre.parquet
