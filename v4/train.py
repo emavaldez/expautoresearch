@@ -128,11 +128,43 @@ def montos_sin_percentil(df: pd.DataFrame) -> list:
             and (c.split("_", 1)[1] if c.startswith(("Visa_", "Master_")) else c)[0] == "m"]
 
 
+def rotas_detectadas(df: pd.DataFrame) -> list:
+    """v4 (P1 de E024): variable-mes casi toda en cero o vacía (99% o más) cuando en los meses anteriores no lo estaba
+    (mediana menor que 90%). Cada mes se compara sólo con los anteriores, así que no mira el futuro. La tabla ROTAS es de
+    2019: lo que se rompa en 2020 sólo lo ve esto."""
+    cols = [c for c in df.columns if c not in ("numero_de_cliente", "foto_mes")]
+    meses = sorted(df.foto_mes.unique())
+    g = df.groupby("foto_mes")[cols]
+    ceros = g.agg(lambda s: (s == 0).mean())
+    nulos = g.agg(lambda s: s.isna().mean())
+    rotas = []
+    for i, m in enumerate(meses):
+        if i < 2:
+            continue
+        rc, rn = ceros.loc[meses[:i]].median(), nulos.loc[meses[:i]].median()
+        for c in cols:
+            if (ceros.at[m, c] >= 0.99 and rc[c] < 0.9) or (nulos.at[m, c] >= 0.99 and rn[c] < 0.9):
+                rotas.append((m, c))
+    return rotas
+
+
+def sin_vacias_del_mes(df: pd.DataFrame) -> pd.DataFrame:
+    """v4: fuera las columnas que el mes que se puntúa (el último de df) trae vacías (99% o más) y los meses anteriores no
+    (menos de 90%). Con la columna adentro, el árbol manda a todo el mes por la rama de un valor que no vio así (una
+    variable que llega vacía, o su lag y su delta al mes siguiente); sin ella aprende con las que sí van a estar."""
+    ult = (df.foto_mes == df.foto_mes.max()).to_numpy()
+    candidatas = df.columns[df[ult].isna().mean().to_numpy() >= 0.99].drop("internet", errors="ignore")  # arma segmentos
+    return df.drop(columns=[c for c in candidatas if df.loc[~ult, c].isna().mean() < 0.9])
+
+
 def lags_y_deltas(df: pd.DataFrame) -> pd.DataFrame:
     order = df.sort_values(["numero_de_cliente", "foto_mes"]).index
     df = df.loc[order]
     for c, meses in ROTAS.items():
         df[c] = df[c].where(~df.foto_mes.isin(meses))
+    if CAMBIOS["rotas_detectadas"]:
+        for m, c in rotas_detectadas(df):
+            df.loc[df.foto_mes == m, c] = np.nan
     for c in PERCENTIL_CERO_FIJO + (montos_sin_percentil(df) if CAMBIOS["percentil_montos"] else []):
         df[c] = percentil_cero_fijo(df[c], df.foto_mes)
     for c in RESTAR_MODA:
@@ -188,7 +220,8 @@ def make_features(df: pd.DataFrame) -> pd.DataFrame:
             hist[f"{c}_{k}"] = a.astype("float32")
     df = pd.concat([df, pd.DataFrame(hist, index=df.index)], axis=1)
     df = df if CAMBIOS["sin_fe_catedra"] else fe_historico_catedra(df)
-    return pd.concat([df, columnas_red(df)], axis=1) if CAMBIOS["red_columnas"] else df
+    df = pd.concat([df, columnas_red(df)], axis=1) if CAMBIOS["red_columnas"] else df
+    return sin_vacias_del_mes(df) if CAMBIOS["sin_vacias_mes"] else df
 
 
 # ---------------------------------------------------------------- v4: columnas de la red preentrenada (lineas/red_pre.py)
@@ -400,6 +433,8 @@ CAMBIOS = {
     "superv_modelos": "uno",        # con supervivencia: "uno" (un modelo con la columna horizonte) o "separados" (uno por k)
     "red_columnas": "",             # columnas de la red: familias de "emb,sor,meses,pron" (preentrenada) y "sup" (ajustada con la clase)
     "red_ventana": 6,               # meses que lee esa red (6, o 3: sin el desfase de los primeros meses de 2019)
+    "rotas_detectadas": False,      # además de la tabla ROTAS, la detección P1 de E024 (variable-mes casi toda en cero o vacía)
+    "sin_vacias_mes": False,        # fuera las columnas que el mes que se puntúa trae vacías y los anteriores no
 }
 
 
