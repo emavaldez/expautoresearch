@@ -153,11 +153,17 @@ def sin_vacias_del_mes(df: pd.DataFrame, modo) -> pd.DataFrame:
     Con la columna adentro, el árbol manda a todo el mes por la rama de un valor que no vio así (una variable que llega
     vacía, o su lag y su delta al mes siguiente); sin ella aprende con las que sí van a estar.
     True: los meses anteriores juntos con menos de 90% vacía. "nuevas": cada mes anterior con menos de 90%; si algún mes
-    de la ventana ya vino vacío (las rotas de 201905 y 201910), LightGBM aprendió adónde mandar el NaN y la columna queda."""
+    de la ventana ya vino vacío (las rotas de 201905 y 201910), LightGBM aprendió adónde mandar el NaN y la columna queda.
+    "ventana": como "nuevas", pero sólo con los meses con los que se entrena el general: sin los HISTORIA_MESES primeros,
+    que sólo dan los lags y traen siempre vacíos los lags y los deltas (con "nuevas" esos quedan aunque en la ventana no
+    haya un solo NaN, y el NaN del mes se lee como cero), ni m - 1."""
     ult = (df.foto_mes == df.foto_mes.max()).to_numpy()
     candidatas = df.columns[df[ult].isna().mean().to_numpy() >= 0.99].drop("internet", errors="ignore")  # arma segmentos
-    antes = df.loc[~ult, list(candidatas)].isna()
-    vacia = antes.groupby(df.foto_mes[~ult]).mean().max() if modo == "nuevas" else antes.mean()
+    previos = ~ult
+    if modo == "ventana":
+        previos = df.foto_mes.isin(sorted(df.foto_mes.unique())[HISTORIA_MESES:-2]).to_numpy()
+    antes = df.loc[previos, list(candidatas)].isna()
+    vacia = antes.groupby(df.foto_mes[previos]).mean().max() if modo in ("nuevas", "ventana") else antes.mean()
     return df.drop(columns=[c for c in candidatas if vacia[c] < 0.9])
 
 
@@ -437,8 +443,8 @@ CAMBIOS = {
     "superv_modelos": "uno",        # con supervivencia: "uno" (un modelo con la columna horizonte) o "separados" (uno por k)
     "red_columnas": "",             # columnas de la red: familias de "emb,sor,meses,pron" (preentrenada) y "sup" (ajustada con la clase)
     "red_ventana": 6,               # meses que lee esa red (6, o 3: sin el desfase de los primeros meses de 2019)
-    "rotas_detectadas": True,       # además de la tabla ROTAS, la detección P1 de E024 (variable-mes casi toda en cero o vacía)
-    "sin_vacias_mes": "nuevas",       # fuera las columnas que el mes que se puntúa trae vacías y los anteriores no (True o "nuevas")
+    "rotas_detectadas": True,      # además de la tabla ROTAS, la detección P1 de E024 (variable-mes casi toda en cero o vacía)
+    "sin_vacias_mes": "nuevas",        # fuera las columnas que el mes que se puntúa trae vacías y los anteriores no (True, "nuevas" o "ventana")
 }
 
 
@@ -602,7 +608,9 @@ def preparar(train: pd.DataFrame, seed: int, peso_fila=None, objetivo=None, difi
     # quedan las 5 columnas de internet (cruda, 2 lags, 2 deltas). El assert es para que un cambio de nombres no deje
     # el enmascarado vacío sin avisar (el modelo entrenaría igual, con internet promediado en los tres meses).
     internet = [c for c in train.columns if c.startswith("internet")]
-    assert len(internet) == (7 if CAMBIOS["lag3"] else 5), f"se esperaban 5 columnas de internet (7 con lag3) y hay {internet}"
+    esperadas = 7 if CAMBIOS["lag3"] else 5  # menos si sin_vacias_mes sacó lags o deltas (internet vino rota en 202006)
+    assert len(internet) == esperadas or (CAMBIOS["sin_vacias_mes"] and "internet" in internet and len(internet) < esperadas), \
+        f"se esperaban 5 columnas de internet (7 con lag3) y hay {internet}"
     # En 2019 el valor mayoritario es 1 (no 0, como en 2021): la variable y sus lags van a 1 y los deltas a 0.
     if not CAMBIOS["sin_enmascarar_internet"]:
         viejos = (train.foto_mes < months[-1]).to_numpy()
