@@ -34,10 +34,9 @@ resultado y la página del proyecto.
 
 ## Reglas
 
-- **Sólo se edita `train.py`.** También podés escribir `LECCIONES.md`, `features_probadas.tsv` y los espacios de
-  búsqueda en `hpo/`. `prepare.py` y `config.py` definen el problema y cómo se mide: tocarlos es hacer trampa.
-- **Nunca mires 2020.** `prepare.cargar()` trae sólo hasta 201912; no uses `cargar(produccion=True)` ni
-  `tools/produccion.py`: eso lo corre una persona al final, sobre el modelo ya elegido, y no decide nada.
+- **Sólo se edita `train.py`** (y `LECCIONES.md`, `features_probadas.tsv` y los espacios de `hpo/`). Que el arnés
+  (`prepare.py`, `config.py`) no cambie, que `train.py` no mire 2020 y que no haya datos en git lo chequea
+  `python -m unittest discover -s tests` (también en CI).
 - **No instales paquetes.**
 - **Sin fuga.** Para la fila de un cliente en el mes m, `make_features` sólo usa datos hasta m. Nunca la clase.
   Nada que identifique el mes (`foto_mes`, mes calendario) entra como variable.
